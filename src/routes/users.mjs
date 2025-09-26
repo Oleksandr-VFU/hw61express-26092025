@@ -1,6 +1,6 @@
 import express from 'express';
 import { existingUserIds } from '../data/mockData.mjs';
-import { authMiddleware, validateUserData } from '../server.mjs';
+import { authMiddleware, validateUserData } from '../middleware/index.mjs';
 
 const router = express.Router();
 
