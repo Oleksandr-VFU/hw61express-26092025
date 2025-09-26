@@ -1,7 +1,12 @@
 import express from 'express';
 import { existingArticleIds } from '../data/mockData.mjs';
+import { authMiddleware, articleAuthMiddleware, validateArticleData } from '../middleware/index.mjs';
 
 const router = express.Router();
+
+// Застосовуємо аутентифікацію та авторизацію до всіх маршрутів статей
+router.use(authMiddleware);
+router.use(articleAuthMiddleware);
 
 // GET /articles
 router.get('/', (req, res) => {
@@ -9,17 +14,7 @@ router.get('/', (req, res) => {
 });
 
 // POST /articles
-router.post('/', (req, res) => {
-  const { title } = req.body;
-  
-  if (!title) {
-    return res.status(400).send('Bad Request');
-  }
-  
-  if (title.length < 3) {
-    return res.status(400).send('Bad Request');
-  }
-  
+router.post('/', validateArticleData, (req, res) => {
   res.status(201).send('Post articles route');
 });
 
@@ -35,21 +30,12 @@ router.get('/:articleId', (req, res) => {
 });
 
 // PUT /articles/:articleId
-router.put('/:articleId', (req, res) => {
+router.put('/:articleId', validateArticleData, (req, res) => {
   const { articleId } = req.params;
-  const { title } = req.body;
   
   // Перевірка існування ресурсу
   if (!existingArticleIds.includes(articleId)) {
     return res.status(404).send('Not Found');
-  }
-  
-  if (!title) {
-    return res.status(400).send('Bad Request');
-  }
-  
-  if (title.length < 3) {
-    return res.status(400).send('Bad Request');
   }
   
   res.status(200).send(`Put article by Id route: ${articleId}`);
