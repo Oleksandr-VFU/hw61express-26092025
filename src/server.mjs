@@ -9,13 +9,24 @@ import articlesRouter from './routes/articles.mjs';
 const app = express();
 const PORT = 3000;
 
+// Мідлвар для логування запитів
+const requestLogger = (req, res, next) => {
+  const timestamp = new Date().toISOString();
+  const method = req.method;
+  const url = req.originalUrl || req.url;
+  const ip = req.ip || req.connection.remoteAddress || req.socket.remoteAddress || 'unknown';
+  
+  console.log(`[${timestamp}] ${method} ${url} - IP: ${ip}`);
+  next();
+};
+
 // Middleware для парсингу JSON
 app.use(express.json());
 
 // Маршрути сервера
 
-// Root route
-app.get('/', (req, res) => {
+// Root route з мідлваром логування
+app.get('/', requestLogger, (req, res) => {
   res.status(200).send('Get root route');
 });
 
