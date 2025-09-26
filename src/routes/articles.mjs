@@ -1,6 +1,6 @@
 import express from 'express';
-import { existingArticleIds } from '../data/mockData.mjs';
 import { authMiddleware, articleAuthMiddleware, validateArticleData } from '../middleware/index.mjs';
+import { ArticleController } from '../controllers/ArticleController.mjs';
 
 const router = express.Router();
 
@@ -8,50 +8,19 @@ const router = express.Router();
 router.use(authMiddleware);
 router.use(articleAuthMiddleware);
 
-// GET /articles
-router.get('/', (req, res) => {
-  res.status(200).send('Get articles route');
-});
+// GET /articles - отримати всі статті
+router.get('/', ArticleController.getAllArticles);
 
-// POST /articles
-router.post('/', validateArticleData, (req, res) => {
-  res.status(201).send('Post articles route');
-});
+// POST /articles - створити нову статтю
+router.post('/', validateArticleData, ArticleController.createArticle);
 
-// GET /articles/:articleId
-router.get('/:articleId', (req, res) => {
-  const { articleId } = req.params;
-  
-  if (existingArticleIds.includes(articleId)) {
-    res.status(200).send(`Get article by Id route: ${articleId}`);
-  } else {
-    res.status(404).send('Not Found');
-  }
-});
+// GET /articles/:articleId - отримати статтю за ID
+router.get('/:articleId', ArticleController.getArticleById);
 
-// PUT /articles/:articleId
-router.put('/:articleId', validateArticleData, (req, res) => {
-  const { articleId } = req.params;
-  
-  // Перевірка існування ресурсу
-  if (!existingArticleIds.includes(articleId)) {
-    return res.status(404).send('Not Found');
-  }
-  
-  res.status(200).send(`Put article by Id route: ${articleId}`);
-});
+// PUT /articles/:articleId - оновити статтю
+router.put('/:articleId', validateArticleData, ArticleController.updateArticle);
 
-// DELETE /articles/:articleId
-router.delete('/:articleId', (req, res) => {
-  const { articleId } = req.params;
-  
-  // Перевірка існування ресурсу
-  if (!existingArticleIds.includes(articleId)) {
-    return res.status(404).send('Not Found');
-  }
-  
-  // Успішне видалення - 204 No Content (без тіла відповіді)
-  res.status(204).send();
-});
+// DELETE /articles/:articleId - видалити статтю
+router.delete('/:articleId', ArticleController.deleteArticle);
 
 export default router;

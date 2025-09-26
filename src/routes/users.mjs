@@ -1,56 +1,25 @@
 import express from 'express';
-import { existingUserIds } from '../data/mockData.mjs';
 import { authMiddleware, validateUserData } from '../middleware/index.mjs';
+import { UserController } from '../controllers/UserController.mjs';
 
 const router = express.Router();
 
 // Застосовуємо аутентифікацію до всіх маршрутів користувачів
 router.use(authMiddleware);
 
-// GET /users
-router.get('/', (req, res) => {
-  res.status(200).send('Get users route');
-});
+// GET /users - отримати всіх користувачів
+router.get('/', UserController.getAllUsers);
 
-// POST /users
-router.post('/', validateUserData, (req, res) => {
-  res.status(201).send('Post users route');
-});
+// POST /users - створити нового користувача
+router.post('/', validateUserData, UserController.createUser);
 
-// GET /users/:userId
-router.get('/:userId', (req, res) => {
-  const { userId } = req.params;
-  
-  if (existingUserIds.includes(userId)) {
-    res.status(200).send(`Get user by Id route: ${userId}`);
-  } else {
-    res.status(404).send('Not Found');
-  }
-});
+// GET /users/:userId - отримати користувача за ID
+router.get('/:userId', UserController.getUserById);
 
-// PUT /users/:userId
-router.put('/:userId', validateUserData, (req, res) => {
-  const { userId } = req.params;
-  
-  // Перевірка існування ресурсу
-  if (!existingUserIds.includes(userId)) {
-    return res.status(404).send('Not Found');
-  }
-  
-  res.status(200).send(`Put user by Id route: ${userId}`);
-});
+// PUT /users/:userId - оновити користувача
+router.put('/:userId', validateUserData, UserController.updateUser);
 
-// DELETE /users/:userId
-router.delete('/:userId', (req, res) => {
-  const { userId } = req.params;
-  
-  // Перевірка існування ресурсу
-  if (!existingUserIds.includes(userId)) {
-    return res.status(404).send('Not Found');
-  }
-  
-  // Успішне видалення - 204 No Content (без тіла відповіді)
-  res.status(204).send();
-});
+// DELETE /users/:userId - видалити користувача
+router.delete('/:userId', UserController.deleteUser);
 
 export default router;
