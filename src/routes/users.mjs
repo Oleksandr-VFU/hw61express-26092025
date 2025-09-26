@@ -1,7 +1,11 @@
 import express from 'express';
 import { existingUserIds } from '../data/mockData.mjs';
+import { authMiddleware, validateUserData } from '../server.mjs';
 
 const router = express.Router();
+
+// Застосовуємо аутентифікацію до всіх маршрутів користувачів
+router.use(authMiddleware);
 
 // GET /users
 router.get('/', (req, res) => {
@@ -9,19 +13,7 @@ router.get('/', (req, res) => {
 });
 
 // POST /users
-router.post('/', (req, res) => {
-  const { name, email } = req.body;
-  
-  // Валідація обов'язкових полів - якщо email не надано
-  if (!name) {
-    return res.status(400).send('Bad Request');
-  }
-  
-  // Валідація формату email тільки якщо email надано
-  if (email && !email.includes('@')) {
-    return res.status(400).send('Bad Request');
-  }
-  
+router.post('/', validateUserData, (req, res) => {
   res.status(201).send('Post users route');
 });
 
@@ -37,23 +29,12 @@ router.get('/:userId', (req, res) => {
 });
 
 // PUT /users/:userId
-router.put('/:userId', (req, res) => {
+router.put('/:userId', validateUserData, (req, res) => {
   const { userId } = req.params;
-  const { name, email } = req.body;
   
   // Перевірка існування ресурсу
   if (!existingUserIds.includes(userId)) {
     return res.status(404).send('Not Found');
-  }
-  
-  // Валідація обов'язкових полів - якщо email не надано
-  if (!name) {
-    return res.status(400).send('Bad Request');
-  }
-  
-  // Валідація формату email тільки якщо email надано
-  if (email && !email.includes('@')) {
-    return res.status(400).send('Bad Request');
   }
   
   res.status(200).send(`Put user by Id route: ${userId}`);
